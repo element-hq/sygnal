@@ -90,7 +90,6 @@ class ProxyAgent(_AgentBase):
             self.proxy_endpoint = None
 
         self._policy_for_https = contextFactory
-        self._reactor = reactor
 
     def request(
         self,
