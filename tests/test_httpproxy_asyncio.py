@@ -218,6 +218,9 @@ class AsyncioHttpProxyTLSTest(testutils.TestCase):
         self.proxy_context = ssl.create_default_context()
         self.proxy_context.load_verify_locations(get_test_ca_cert_file())
         self.proxy_context.set_ciphers("DEFAULT")
+        # Python 3.13+ enables strict X.509 verification by default, which our
+        # test certificates don't satisfy.
+        self.proxy_context.verify_flags &= ~ssl.VERIFY_X509_STRICT
 
     def make_fake_proxy(
         self,
