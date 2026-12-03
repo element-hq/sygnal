@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import types
 from asyncio import AbstractEventLoop, transports
@@ -31,16 +32,23 @@ class TimelessEventLoopWrapper:
             time_delta,
             len(self._to_be_called),
         )
-        while self._time < target_time and self._to_be_called:
-            # pop off the next callback from the queue
-            next_time, next_callback, args, _context = self._to_be_called[0]
-            if next_time > target_time:
-                # this isn't allowed to run yet
-                break
-            logger.debug("callback at %f on %r", next_time, next_callback)
-            self._to_be_called = self._to_be_called[1:]
-            self._time = next_time
-            next_callback(*args)
+        # Pretend to be the running loop whilst running callbacks, as tasks
+        # check that their loop is the running one when they are stepped.
+        previous_running_loop = asyncio._get_running_loop()
+        asyncio._set_running_loop(self)  # type: ignore[arg-type]
+        try:
+            while self._time < target_time and self._to_be_called:
+                # pop off the next callback from the queue
+                next_time, next_callback, args, _context = self._to_be_called[0]
+                if next_time > target_time:
+                    # this isn't allowed to run yet
+                    break
+                logger.debug("callback at %f on %r", next_time, next_callback)
+                self._to_be_called = self._to_be_called[1:]
+                self._time = next_time
+                next_callback(*args)
+        finally:
+            asyncio._set_running_loop(previous_running_loop)
 
         # no more tasks can run now but advance to the time anyway
         self._time = target_time
