@@ -1,0 +1,1 @@
+Update dependabot versioning strategy to not bump minimum dependencies in `pyproject.toml`.
