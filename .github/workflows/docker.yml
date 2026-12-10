@@ -222,20 +222,10 @@ jobs:
             audience: ${{ secrets.TS_AUDIENCE }}
             tags: tag:github-actions
 
-      # gh-upload-sbom builds its URL as `${protocol}://${server-hostname}`, so it needs a bare
-      # hostname. DEPENDENCY_TRACK_HOST is a full URL (create-parent-project.py needs the scheme).
-      - name: Get the Dependency-Track hostname
-        id: dt
-        env:
-          DEPENDENCY_TRACK_HOST: ${{ vars.DEPENDENCY_TRACK_HOST }}
-        run: |
-          host="${DEPENDENCY_TRACK_HOST#*://}"
-          echo "hostname=${host%%/*}" >> "$GITHUB_OUTPUT"
-
       - name: Upload SBOM to Dependency-Track
         uses: DependencyTrack/gh-upload-sbom@331f980a6eba119842052f447c54b09e4888b4c6 # v4.3.0
         with:
-          server-hostname: ${{ steps.dt.outputs.hostname }}
+          server-hostname: ${{ vars.DEPENDENCY_TRACK_HOSTNAME }}
           api-key: ${{ secrets.DEPENDENCY_TRACK_API_KEY }}
           bom-filename: sbom-${{ matrix.platform.name }}.cdx.json
           project-name: "${{ github.repository }} - ${{ matrix.platform.name }} image"
