@@ -2518,14 +2518,14 @@ types-setuptools = "*"
 
 [[package]]
 name = "types-opentracing"
-version = "2.4.10.20260408"
+version = "2.4.10.20261122"
 description = "Typing stubs for opentracing"
 optional = false
 python-versions = ">=3.10"
 groups = ["dev"]
 files = [
-    {file = "types_opentracing-2.4.10.20260408-py3-none-any.whl", hash = "sha256:101961ccbd4e6f93e345def33bc39424bd25c1fdfbacd9bfc29792756a6a75ee"},
-    {file = "types_opentracing-2.4.10.20260408.tar.gz", hash = "sha256:325d995c8a8a160350b2a5ff1ddc1a4f6466ff4639318d95de12f9726f4c6384"},
+    {file = "types_opentracing-2.4.10.20261122-py3-none-any.whl", hash = "sha256:1fe315eb5e87401ca9350068cb98cd7e3f395bb10b227344a605287ddad6c7c2"},
+    {file = "types_opentracing-2.4.10.20261122.tar.gz", hash = "sha256:db623fa7a887f2daa2b987f55454785d401d7aca01c4f92cb4d2ae6dfd4e14ee"},
 ]
 
 [[package]]
