@@ -225,7 +225,7 @@ jobs:
       - name: Upload SBOM to Dependency-Track
         uses: DependencyTrack/gh-upload-sbom@331f980a6eba119842052f447c54b09e4888b4c6 # v4.3.0
         with:
-          server-hostname: ${{ vars.DEPENDENCY_TRACK_HOST }}
+          server-hostname: ${{ vars.DEPENDENCY_TRACK_HOSTNAME }}
           api-key: ${{ secrets.DEPENDENCY_TRACK_API_KEY }}
           bom-filename: sbom-${{ matrix.platform.name }}.cdx.json
           project-name: "${{ github.repository }} - ${{ matrix.platform.name }} image"
