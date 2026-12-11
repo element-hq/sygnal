@@ -8,6 +8,9 @@ updates:
   - # "pip" is the correct setting for poetry, per https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file#package-ecosystem
     package-ecosystem: "pip"
     directory: "/"
+    # Only bump the minimum versions of dependencies in our lockfile. The maximum
+    # version in `pyproject.toml` may be bumped, but the minimum may not be.
+    versioning-strategy: increase-if-necessary
     open-pull-requests-limit: 10
     schedule:
       interval: "weekly"
