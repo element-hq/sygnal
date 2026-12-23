@@ -59,6 +59,61 @@ CONFIG_DEFAULTS: Dict[str, Any] = {
 }
 
 
+def _init_sentry(dsn: str) -> None:
+    """
+    Initialise the Sentry SDK, such that anything we log at ERROR or above is
+    reported to Sentry.
+
+    We support a wide range of sentry-sdk versions, as Linux distributions package
+    much older versions than those available on PyPI.
+
+    Args:
+        dsn: The Sentry DSN to report to.
+    """
+    import sentry_sdk
+
+    sentry_major_version = int(sentry_sdk.VERSION.split(".")[0])
+    if sentry_major_version < 3:
+        # The defaults already report logged errors.
+        sentry_sdk.init(dsn)
+        return
+
+    # sentry-sdk 3.0 changed a number of defaults that we relied upon. See
+    # https://github.com/getsentry/sentry-python/blob/3.1.0/MIGRATION_GUIDE.md
+    from sentry_sdk.integrations.logging import LoggingIntegration
+
+    sentry_sdk.init(
+        dsn,
+        integrations=[
+            # No longer enabled by default. Without it, we'd report next to nothing,
+            # as we catch and log most exceptions.
+            #
+            # `level` controls which log lines are sent to Sentry's separate "Logs"
+            # product. Note that it has a different meaning before 3.0, where it
+            # controls which log lines are recorded as breadcrumbs.
+            LoggingIntegration(event_level=logging.ERROR, level=None),
+        ],
+        data_collection={
+            # No longer done by default.
+            # Filter the values of local variables with sensitive names (those
+            # containing "password", "token", "key", etc.) out of stack traces.
+            # They are replaced with `[Filtered]` before being sent off to
+            # Sentry.
+            "stack_frame_variables": {
+                # See https://docs.sentry.io/platforms/python/data-management/sensitive-data/#local-variables
+                # for the terms that are denied.
+                "mode": "denylist",
+                "terms": [
+                    # Don't send request/response headers, which can contain `Authorization` values.
+                    "headers",
+                    # Contains a subscription's `auth` secret.
+                    "subscription_info",
+                ],
+            },
+        },
+    )
+
+
 class SygnalReactor(
     IReactorFDSet,
     IReactorPluggableNameResolver,
@@ -110,10 +165,8 @@ class Sygnal:
 
         sentrycfg = config["metrics"]["sentry"]
         if sentrycfg["enabled"] is True:
-            import sentry_sdk
-
             logger.info("Initialising Sentry")
-            sentry_sdk.init(sentrycfg["dsn"])
+            _init_sentry(sentrycfg["dsn"])
 
         if config.get("db") is not None:
             logger.warning(
