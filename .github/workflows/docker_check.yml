@@ -48,7 +48,7 @@ jobs:
       # otherwise we can't export the multi-arch image later
       # https://github.com/docker/buildx/issues/59#issuecomment-2770311050
       - name: Set up Docker
-        uses: docker/setup-docker-action@3f1ab1ab0e29231562e4db4ca600c1a49653bac6 # v5.7.0
+        uses: docker/setup-docker-action@73d4724fbf5a35e09681793722cf06186c27f833 # v5.8.0
         with:
           daemon-config: |
             {
@@ -128,7 +128,7 @@ jobs:
           sudo chown -R :root scripts-dev/proxy-test/mitmproxy
 
       - name: Start test services in Compose file
-        uses: hoverkraft-tech/compose-action@a11583f8f7c6a024b6092da4a36014dc1b086505 # v3.2.3
+        uses: hoverkraft-tech/compose-action@a4b672ca720989a20a43ebbca654fda8a6aed0c7 # v3.2.4
         with:
           compose-file: scripts-dev/proxy-test/docker-compose.yml
 
