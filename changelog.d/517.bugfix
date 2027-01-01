@@ -1,0 +1,1 @@
+Fix outbound requests not being sent when Twisted 26.4 or later is installed. Contributed by @fa1k3.
