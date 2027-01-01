@@ -399,19 +399,14 @@ def main() -> None:
     #   it
     asyncioreactor.install()
 
-    # we remove the global reactor to make it evident when it has accidentally
-    # been used:
-    # ! twisted.internet.reactor = None
-    # TODO can't do this ^ yet, since twisted.internet.task.{coiterate,cooperate}
-    #   (indirectly) depend on the globally-installed reactor and there's no way
-    #   to pass in a custom one.
-    #   and twisted.web.client uses twisted.internet.task.cooperate
+    # Run the installed reactor rather than a second one: parts of Twisted, such as
+    # its TLS write buffering and `cooperate`, schedule work on the global reactor.
+    from twisted.internet import reactor
 
     config = parse_config()
     config = merge_left_with_defaults(CONFIG_DEFAULTS, config)
     check_config(config)
-    custom_reactor = cast(SygnalReactor, asyncioreactor.AsyncioSelectorReactor())
-    sygnal = Sygnal(config, custom_reactor)
+    sygnal = Sygnal(config, cast(SygnalReactor, reactor))
     sygnal.run()
 
 
